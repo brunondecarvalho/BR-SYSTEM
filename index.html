@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE GESTÃO INDUSTRIAL - JC MONTAGEM v5.5</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="application-master-container">
+        
+        <aside class="sidebar-navigation-panel">
+            <div class="sidebar-branding-header">
+                <i class="fas fa-gears branding-main-icon"></i>
+                <div class="branding-text-content">
+                    <h2 class="branding-primary-title">BR SYSTEM</h2>
+                    <span class="branding-secondary-subtitle">Tecnologia Industrial</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-navigation-links">
+                <div class="navigation-group-category">MONITORAMENTO DE DADOS</div>
+                <button id="nav-control-dashboard" class="navigation-link-button active" onclick="executeViewTransition('dashboard')">
+                    <i class="fas fa-chart-line"></i> Painel de Indicadores
+                </button>
+
+                <div class="navigation-group-category">GERENCIAMENTO OPERACIONAL</div>
+                <button id="nav-control-estoque" class="navigation-link-button" onclick="executeViewTransition('estoque')">
+                    <i class="fas fa-boxes-stacked"></i> Inventário de Materiais
+                </button>
+                <button id="nav-control-ferramentaria" class="navigation-link-button" onclick="executeViewTransition('ferramentaria')">
+                    <i class="fas fa-screwdriver-wrench"></i> Ativos e Ferramentaria
+                </button>
+                <button id="nav-control-epis" class="navigation-link-button" onclick="executeViewTransition('epis')">
+                    <i class="fas fa-shield-halved"></i> Registro de EPIs
+                </button>
+            </nav>
+
+            <div class="sidebar-system-footer-metadata">
+                <div class="metadata-status-box">
+                    <span class="status-online-indicator"></span>
+                    <div class="metadata-text">
+                        <p>Engenharia de Software</p>
+                        <small>Banco de Dados: Local Ativo</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content-viewport">
+            
+            <header class="top-action-navigation-header">
+                <div class="global-search-interface-box">
+                    <i class="fas fa-magnifying-glass search-icon-element"></i>
+                    <input type="text" id="global-search-logic-input" placeholder="Pesquisar por Código, TAG, Colaborador ou Descrição..." onkeyup="handleGlobalFilteringLogic()">
+                </div>
+                
+                <div class="top-header-right-controls">
+                    <button class="action-button-export-excel" onclick="generateAndDownloadExcelReport()">
+                        <i class="fas fa-file-excel"></i> Exportar Dados (Excel)
+                    </button>
+                    
+                    <div class="user-administrative-badge">
+                        <div class="user-badge-icon">
+                            <i class="fas fa-user-gear"></i>
+                        </div>
+                        <div class="user-badge-details">
+                            <span class="user-badge-role">Gestão Técnica</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section id="system-view-dashboard" class="dynamic-content-view">
+                <div class="view-header-description">
+                    <h1 class="view-main-heading">Indicadores de Performance Industrial</h1>
+                </div>
+
+                <div class="dashboard-statistics-row">
+                    <div class="statistic-summary-card">
+                        <div class="stat-card-visual-icon icon-bg-green">
+                            <i class="fas fa-barcode"></i>
+                        </div>
+                        <div class="stat-card-data-info">
+                            <span class="stat-card-label">Itens Processados</span>
+                            <h2 id="counter-display-total-processados" class="stat-card-value">0</h2>
+                        </div>
+                    </div>
+                    <div class="statistic-summary-card">
+                        <div class="stat-card-visual-icon icon-bg-orange">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="stat-card-data-info">
+                            <span class="stat-card-label">Pendências Ativas</span>
+                            <h2 id="counter-display-pendencias" class="stat-card-value">0</h2>
+                        </div>
+                    </div>
+                    <div class="statistic-summary-card">
+                        <div class="stat-card-visual-icon icon-bg-blue">
+                            <i class="fas fa-warehouse"></i>
+                        </div>
+                        <div class="stat-card-data-info">
+                            <span class="stat-card-label">Saldo em Estoque</span>
+                            <h2 id="counter-display-saldo-estoque" class="stat-card-value">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-charts-integration-grid">
+                    <div class="chart-container-card">
+                        <h3 class="chart-container-title">Fluxo de Ferramentaria</h3>
+                        <div class="chart-render-wrapper">
+                            <canvas id="chart-canvas-ferramentaria-status"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container-card">
+                        <h3 class="chart-container-title">Consumo de EPIs por Tipo</h3>
+                        <div class="chart-render-wrapper">
+                            <canvas id="chart-canvas-epis-distribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="system-view-data-tables" class="dynamic-content-view" style="display: none;">
+                <div class="view-header-description">
+                    <h1 id="dynamic-table-view-title" class="view-main-heading">Gestão de Materiais</h1>
+                    <button class="primary-action-button-add" onclick="triggerCreationModalDisplay()">
+                        <i class="fas fa-plus-circle"></i> Adicionar Registro
+                    </button>
+                </div>
+
+                <div id="estoque-critical-alert-legend" class="system-alert-banner" style="display: none;">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <span><strong>Atenção:</strong> Itens destacados em vermelho possuem estoque crítico (abaixo de 5 unidades).</span>
+                </div>
+
+                <div class="data-table-container-wrapper">
+                    <table class="industrial-data-table-logic" id="main-application-data-table">
+                        <thead id="data-table-head-injection">
+                            </thead>
+                        <tbody id="data-table-body-injection">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="application-modal-overlay" class="modal-system-ui-background">
+        <div class="modal-ui-card-container">
+            <header class="modal-ui-card-header">
+                <h2 id="modal-ui-title-label">Novo Cadastro</h2>
+                <button class="modal-ui-close-button" onclick="closeCreationModalDisplay()">&times;</button>
+            </header>
+            <form id="main-system-data-form">
+                <div id="dynamic-form-fields-injection-stack" class="modal-form-fields-group">
+                    </div>
+                <footer class="modal-ui-card-footer">
+                    <button type="button" class="modal-footer-btn-cancel" onclick="closeCreationModalDisplay()">Cancelar</button>
+                    <button type="submit" class="modal-footer-btn-confirm">Salvar Registro</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
